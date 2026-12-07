@@ -152,6 +152,7 @@ export default function App() {
             redFrom={bar.redFrom}
             finalLabel={finalTick ? formatClock(new Date(activeLeaveAt.getTime() - finalTick.minutesLeft * 60_000)) : null}
           />
+          {now < bar.start ? <Text style={styles.barNote}>Countdown bar starts at {formatClock(new Date(bar.start))}</Text> : null}
 
           <View style={styles.table}>
             <View style={styles.thead}>
@@ -293,6 +294,7 @@ const styles = StyleSheet.create({
   redZone: { position: 'absolute', top: 0, bottom: 0, right: 0, backgroundColor: C.redZone },
   tick: { position: 'absolute', top: -4, bottom: -4, width: 2, marginLeft: -1, backgroundColor: C.white, opacity: 0.7 },
   tickFinal: { backgroundColor: C.red, opacity: 1 },
+  barNote: { color: C.muted, fontFamily: F.text, fontSize: 13, marginTop: -4, marginBottom: 12 },
   barLabels: { height: 20, marginTop: 6 },
   barLabel: { position: 'absolute', top: 0, width: LABEL_W, textAlign: 'center', color: C.red, fontFamily: F.monoMed, fontSize: 13 },
   table: { marginTop: 4 },

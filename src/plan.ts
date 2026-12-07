@@ -37,19 +37,33 @@ export function planAlerts(leaveAt: Date, minutesBefore: number[], now: Date = n
 
 export type BarTick = { minutesLeft: number; at: number; final: boolean };
 
+/** Minimum length of the countdown bar's window. */
+export const MIN_BAR_WINDOW_MINS = 30;
+
 /**
- * Countdown bar geometry. `progress` and each tick's `at` run 0..1 from when the timer was set to the leave time.
+ * Where the countdown bar starts. The bar covers twice the earliest alert's lead (at least 30 minutes) before
+ * leaving, or less if the timer was set later than that. Without this, a timer set many hours ahead (e.g. for
+ * tomorrow) squashes every tick into the last sliver of the bar.
+ */
+export function barStart(setAt: number, leaveAt: number, alertMinutes: number[]): number {
+  const windowMins = Math.max(MIN_BAR_WINDOW_MINS, 2 * Math.max(0, ...alertMinutes));
+  return Math.max(setAt, leaveAt - windowMins * 60_000);
+}
+
+/**
+ * Countdown bar geometry. `progress` and each tick's `at` run 0..1 from `start` (see barStart) to the leave time.
  * The final tick is the last alert before leaving (the red one); `redFrom` is where the red zone starts.
  * The leave-time alert (0 mins) is the end of the bar, so it gets no tick.
  */
 export function countdownBar(setAt: number, leaveAt: number, alertMinutes: number[], now: number) {
-  const span = Math.max(1, leaveAt - setAt);
+  const start = barStart(setAt, leaveAt, alertMinutes);
+  const span = Math.max(1, leaveAt - start);
   const clamp = (x: number) => Math.min(1, Math.max(0, x));
   const mins = [...new Set(alertMinutes)].filter((m) => m > 0).sort((a, b) => b - a);
   const finalMins = mins.length ? mins[mins.length - 1] : null;
   const ticks: BarTick[] = mins
-    .map((m) => ({ minutesLeft: m, at: clamp((leaveAt - m * 60_000 - setAt) / span), final: m === finalMins }))
+    .map((m) => ({ minutesLeft: m, at: clamp((leaveAt - m * 60_000 - start) / span), final: m === finalMins }))
     .filter((t) => t.at > 0);
   const final = ticks.find((t) => t.final);
-  return { progress: clamp((now - setAt) / span), ticks, redFrom: final ? final.at : 1 };
+  return { start, progress: clamp((now - start) / span), ticks, redFrom: final ? final.at : 1 };
 }
