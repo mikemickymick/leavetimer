@@ -5,7 +5,7 @@ import { Inter_400Regular, Inter_600SemiBold, Inter_700Bold } from '@expo-google
 import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import {
   ALERT_OPTIONS,
   APP_TITLE,
@@ -91,10 +91,11 @@ export default function App() {
     return () => clearInterval(id);
   }, [activeLeaveAt]);
 
-  const onPick = (event: DateTimePickerEvent, date?: Date) => {
+  const onPick = (_event: unknown, date: Date) => {
     setShowAndroidPicker(false);
-    if (event.type === 'set' && date) setPicked(date);
+    setPicked(date);
   };
+  const onPickerDismiss = () => setShowAndroidPicker(false);
 
   const toggleAlert = (m: number) =>
     setAlerts((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
@@ -179,13 +180,13 @@ export default function App() {
         <View style={styles.center}>
           <Text style={styles.label}>I need to leave at</Text>
           {Platform.OS === 'ios' ? (
-            <DateTimePicker value={picked} mode="time" display="spinner" onChange={onPick} themeVariant="dark" textColor={C.white} />
+            <DateTimePicker value={picked} mode="time" display="spinner" onValueChange={onPick} themeVariant="dark" textColor={C.white} />
           ) : (
             <Pressable onPress={() => setShowAndroidPicker(true)}>
               <SplitFlap text={formatClock(picked)} />
             </Pressable>
           )}
-          {showAndroidPicker && <DateTimePicker value={picked} mode="time" onChange={onPick} />}
+          {showAndroidPicker && <DateTimePicker value={picked} mode="time" onValueChange={onPick} onDismiss={onPickerDismiss} />}
 
           <Text style={[styles.label, styles.gap]}>Remind me</Text>
           <View style={styles.chips}>
