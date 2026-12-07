@@ -24,7 +24,7 @@ export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props
         </View>
 
         <ScrollView contentContainerStyle={styles.body}>
-          <Section title="Alert voice" footer="Tap a voice to hear its 60-minute reminder. Applies to the next departure you set.">
+          <Section title="Alert voice">
             {VOICES.map((v) => {
               const on = v.id === voice;
               return (

@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
 import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {
   ALERT_OPTIONS,
@@ -131,14 +132,13 @@ export default function App() {
       <View style={styles.header}>
         <Text style={styles.title}>{APP_TITLE}</Text>
         <Pressable onPress={() => setSettingsOpen(true)} hitSlop={12} style={styles.settingsBtn} accessibilityRole="button" accessibilityLabel="Settings">
-          <Text style={styles.settingsText}>Settings</Text>
+          <Ionicons name="settings-sharp" size={24} color={C.amber} />
         </Pressable>
       </View>
       <SettingsScreen visible={settingsOpen} onClose={() => setSettingsOpen(false)} voice={voice} onChooseVoice={chooseVoice} />
 
       {activeLeaveAt && bar ? (
         <View style={styles.board}>
-          <Text style={styles.kicker}>Next departure</Text>
           <Text style={styles.leaving}>
             Leaving at <Text style={styles.leavingTime}>{formatClock(activeLeaveAt)}</Text>
           </Text>
@@ -152,7 +152,6 @@ export default function App() {
             redFrom={bar.redFrom}
             finalLabel={finalTick ? formatClock(new Date(activeLeaveAt.getTime() - finalTick.minutesLeft * 60_000)) : null}
           />
-          {now < bar.start ? <Text style={styles.barNote}>Countdown bar starts at {formatClock(new Date(bar.start))}</Text> : null}
 
           <View style={styles.table}>
             <View style={styles.thead}>
@@ -171,7 +170,6 @@ export default function App() {
               );
             })}
           </View>
-          <Text style={styles.hint}>Alerts are scheduled. You can close the app.</Text>
 
           <Pressable style={({ pressed }) => [styles.cancel, pressed && styles.cancelPressed]} onPress={stop}>
             <Text style={styles.cancelText}>Cancel departure</Text>
@@ -271,10 +269,8 @@ const styles = StyleSheet.create({
   header: { justifyContent: 'center' },
   title: { color: C.white, fontFamily: F.bold, fontSize: 24, textAlign: 'center' },
   settingsBtn: { position: 'absolute', right: 0 },
-  settingsText: { color: C.amber, fontFamily: F.semi, fontSize: 15 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   board: { flex: 1, paddingTop: 24 },
-  kicker: { color: C.muted, fontFamily: F.text, fontSize: 14 },
   leaving: { color: C.white, fontFamily: F.bold, fontSize: 24, marginTop: 4 },
   leavingTime: { color: C.amber, fontFamily: F.mono },
   label: { color: C.muted, fontFamily: F.text, fontSize: 17 },
@@ -294,7 +290,6 @@ const styles = StyleSheet.create({
   redZone: { position: 'absolute', top: 0, bottom: 0, right: 0, backgroundColor: C.redZone },
   tick: { position: 'absolute', top: -4, bottom: -4, width: 2, marginLeft: -1, backgroundColor: C.white, opacity: 0.7 },
   tickFinal: { backgroundColor: C.red, opacity: 1 },
-  barNote: { color: C.muted, fontFamily: F.text, fontSize: 13, marginTop: -4, marginBottom: 12 },
   barLabels: { height: 20, marginTop: 6 },
   barLabel: { position: 'absolute', top: 0, width: LABEL_W, textAlign: 'center', color: C.red, fontFamily: F.monoMed, fontSize: 13 },
   table: { marginTop: 4 },
@@ -307,7 +302,6 @@ const styles = StyleSheet.create({
   tdTime: { color: C.amber, fontFamily: F.monoMed, fontSize: 15 },
   td: { color: C.white, fontFamily: F.text, fontSize: 15 },
   red: { color: C.red },
-  hint: { color: C.muted, fontFamily: F.text, fontSize: 13, marginTop: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   chip: { borderWidth: 1, borderColor: C.rule, paddingVertical: 10, paddingHorizontal: 14, minWidth: 44, alignItems: 'center' },
   chipOn: { backgroundColor: C.amber, borderColor: C.amber },
