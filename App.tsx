@@ -103,7 +103,7 @@ export default function App() {
   const start = async () => {
     if (alerts.length === 0) return Alert.alert('No alerts selected', 'Choose at least one alert.');
     if (!(await ensurePermissions())) {
-      return Alert.alert('Notifications are off', 'Allow notifications for Leave Timer in Settings.');
+      return Alert.alert('Notifications are off', `Allow notifications for ${APP_TITLE} in Settings.`);
     }
     const leaveAt = nextOccurrence(picked);
     const count = await scheduleLeaveAlerts(leaveAt, alerts);

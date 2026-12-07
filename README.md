@@ -1,4 +1,4 @@
-# It's time to go!
+# It's Time To Go!
 
 Set the time you need to leave. The app schedules local notifications ("You have 10 mins left") at the intervals you pick. Alerts are scheduled with the OS when you press Start, so they fire with the app closed. No backend, no accounts.
 

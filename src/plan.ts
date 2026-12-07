@@ -11,7 +11,7 @@ export function nextOccurrence(picked: Date, now: Date = new Date()): Date {
   return target;
 }
 
-export const APP_TITLE = "It's time to go!";
+export const APP_TITLE = "It's Time To Go!";
 
 /** Notification text. Matches the spoken clip in assets/sounds. */
 export function alertMessage(minutesLeft: number): string {
