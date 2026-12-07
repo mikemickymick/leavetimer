@@ -30,7 +30,6 @@ FX = {
     "british": "anull",
     "prospector": "aecho=0.8:0.6:40:0.25,equalizer=f=3000:t=q:w=1:g=-3",
     "airport": "highpass=f=300,lowpass=f=4000,aecho=0.8:0.7:90|160:0.3|0.2",
-    "sergeant": "volume=2.5,acompressor=threshold=0.1:ratio=8:attack=5:release=50,asoftclip=type=tanh,highpass=f=120",
 }
 
 chime_path = os.path.join(tmp, "chime.wav")

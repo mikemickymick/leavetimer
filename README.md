@@ -10,7 +10,7 @@ Set the time you need to leave. The app schedules local notifications ("You have
 | `src/plan.ts` | Pure logic: next occurrence of the picked time, which alerts to fire, message text. |
 | `src/schedule.ts` | expo-notifications wrapper: permissions, Android channel, schedule/cancel, recover active plan. |
 | `app.json` | App config. Android declares `SCHEDULE_EXACT_ALARM` so alerts are not deferred by battery saving. |
-| `assets/sounds/` | Voice packs: `<voice>_<mins>.wav`, 4 voices x 6 intervals. Lines live in `src/voices.ts`; regenerate with `scripts/generate-voices.py` (Kokoro TTS + ffmpeg). |
+| `assets/sounds/` | Voice packs: `<voice>_<mins>.wav`, 3 voices x 6 intervals. Lines live in `src/voices.ts`; regenerate with `scripts/generate-voices.py` (Kokoro TTS + ffmpeg). |
 | `src/voices.ts` | Voice packs: names, TTS settings, and the line each voice says per interval. |
 | `src/voicePreference.ts` | Saves the chosen voice and plays a sample when you tap it. |
 | `eas.json` | EAS build profiles. `preview` produces an installable Android APK. |

@@ -50,13 +50,7 @@
             "./assets/sounds/airport_15.wav",
             "./assets/sounds/airport_10.wav",
             "./assets/sounds/airport_5.wav",
-            "./assets/sounds/airport_0.wav",
-            "./assets/sounds/sergeant_60.wav",
-            "./assets/sounds/sergeant_30.wav",
-            "./assets/sounds/sergeant_15.wav",
-            "./assets/sounds/sergeant_10.wav",
-            "./assets/sounds/sergeant_5.wav",
-            "./assets/sounds/sergeant_0.wav"
+            "./assets/sounds/airport_0.wav"
           ]
         }
       ],

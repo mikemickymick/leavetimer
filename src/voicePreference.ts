@@ -12,12 +12,11 @@ export async function loadVoice(): Promise<VoiceId> {
 
 export const saveVoice = (id: VoiceId) => AsyncStorage.setItem(KEY, id).catch(() => undefined);
 
-/** Sample clip per voice (the 5-minute line). Static requires so Metro bundles them; works in Expo Go too. */
+/** Sample clip per voice (the 60-minute line). Static requires so Metro bundles them; works in Expo Go too. */
 const SAMPLES: Record<VoiceId, number> = {
-  british: require('../assets/sounds/british_5.wav'),
-  prospector: require('../assets/sounds/prospector_5.wav'),
-  airport: require('../assets/sounds/airport_5.wav'),
-  sergeant: require('../assets/sounds/sergeant_5.wav'),
+  british: require('../assets/sounds/british_60.wav'),
+  prospector: require('../assets/sounds/prospector_60.wav'),
+  airport: require('../assets/sounds/airport_60.wav'),
 };
 
 const player = createAudioPlayer(null);

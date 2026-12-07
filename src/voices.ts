@@ -2,7 +2,7 @@
 // (iOS and Android can only play notification sounds that ship inside the app).
 // The lines here are both the notification text and the script fed to TTS by scripts/generate-voices.py.
 
-export type VoiceId = 'british' | 'prospector' | 'airport' | 'sergeant';
+export type VoiceId = 'british' | 'prospector' | 'airport';
 
 export type Voice = {
   id: VoiceId;
@@ -53,19 +53,6 @@ export const VOICES: Voice[] = [
       10: 'This is a final boarding call. Ten minutes to departure.',
       5: "Five minutes to departure time. That's five minutes to departure time.",
       0: "It's time to go. Thank you for flying with us today. We hope you reach your destination on time.",
-    },
-  },
-  {
-    id: 'sergeant',
-    name: 'Drill Sergeant',
-    tts: { voice: 'am_fenrir', lang: 'en-us', speed: 1.15 },
-    lines: {
-      60: 'Listen up, maggot! Sixty minutes to deployment! Move it!',
-      30: 'Thirty minutes, recruit! I want you dressed and ready! Hup!',
-      15: 'Fifteen minutes! Did I say you could sit down? On your feet!',
-      10: 'Ten minutes, soldier! Boots on! Now! Now! Now!',
-      5: 'Five minutes! Grab your gear! Go! Go! Go!',
-      0: "It's time to go, soldier! Move out! Move out!",
     },
   },
 ];
