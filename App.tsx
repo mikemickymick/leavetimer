@@ -11,7 +11,6 @@ import {
   DEFAULT_ALERTS,
   DEFAULT_VOICE,
   UpcomingAlert,
-  VOICES,
   VoiceId,
   alertLabel,
   cancelLeaveAlerts,
@@ -23,27 +22,10 @@ import {
   scheduleLeaveAlerts,
 } from './src/schedule';
 import { loadVoice, playSample, saveVoice } from './src/voicePreference';
+import { SettingsScreen } from './src/SettingsScreen';
+import { C, F } from './src/theme';
 
 configureNotifications();
-
-/** Departure Board brand. */
-const C = {
-  navy: '#0F172A',
-  panel: '#1E293B',
-  rule: '#334155',
-  amber: '#F5A524',
-  white: '#F8FAFC',
-  muted: '#94A3B8',
-  red: '#EF4444',
-  redZone: 'rgba(239,68,68,0.35)',
-};
-const F = {
-  mono: 'JetBrainsMono_700Bold',
-  monoMed: 'JetBrainsMono_500Medium',
-  text: 'Inter_400Regular',
-  semi: 'Inter_600SemiBold',
-  bold: 'Inter_700Bold',
-};
 
 const formatClock = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -66,6 +48,7 @@ export default function App() {
   const [picked, setPicked] = useState<Date>(defaultPick);
   const [alerts, setAlerts] = useState<number[]>(DEFAULT_ALERTS);
   const [voice, setVoice] = useState<VoiceId>(DEFAULT_VOICE);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold, JetBrainsMono_500Medium, JetBrainsMono_700Bold });
   const [activeLeaveAt, setActiveLeaveAt] = useState<Date | null>(null);
   const [setAt, setSetAt] = useState(0);
@@ -145,7 +128,13 @@ export default function App() {
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <Text style={styles.title}>{APP_TITLE}</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>{APP_TITLE}</Text>
+        <Pressable onPress={() => setSettingsOpen(true)} hitSlop={12} style={styles.settingsBtn} accessibilityRole="button" accessibilityLabel="Settings">
+          <Text style={styles.settingsText}>Settings</Text>
+        </Pressable>
+      </View>
+      <SettingsScreen visible={settingsOpen} onClose={() => setSettingsOpen(false)} voice={voice} onChooseVoice={chooseVoice} />
 
       {activeLeaveAt && bar ? (
         <View style={styles.board}>
@@ -210,26 +199,6 @@ export default function App() {
               );
             })}
           </View>
-
-          <Text style={[styles.label, styles.gap]}>Voice</Text>
-          <View style={styles.chips}>
-            {VOICES.map((v) => {
-              const on = v.id === voice;
-              return (
-                <Pressable
-                  key={v.id}
-                  onPress={() => chooseVoice(v.id)}
-                  style={[styles.chip, on && styles.chipOn]}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  accessibilityHint="Selects this voice and plays a sample"
-                >
-                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{v.name}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Text style={styles.hint}>Tap a voice to hear it.</Text>
 
           <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={start}>
             <Text style={styles.buttonText}>Start</Text>
@@ -298,7 +267,10 @@ function CountdownBar({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.navy, paddingTop: 72, paddingHorizontal: 24, paddingBottom: 32 },
+  header: { justifyContent: 'center' },
   title: { color: C.white, fontFamily: F.bold, fontSize: 24, textAlign: 'center' },
+  settingsBtn: { position: 'absolute', right: 0 },
+  settingsText: { color: C.amber, fontFamily: F.semi, fontSize: 15 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   board: { flex: 1, paddingTop: 24 },
   kicker: { color: C.muted, fontFamily: F.text, fontSize: 14 },
