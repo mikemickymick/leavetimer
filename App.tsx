@@ -4,11 +4,14 @@ import { StatusBar } from 'expo-status-bar';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import {
   ALERT_OPTIONS,
+  APP_TITLE,
   DEFAULT_ALERTS,
+  UpcomingAlert,
+  alertLabel,
   cancelLeaveAlerts,
   configureNotifications,
   ensurePermissions,
-  getActiveLeaveTime,
+  getActivePlan,
   nextOccurrence,
   scheduleLeaveAlerts,
 } from './src/schedule';
@@ -36,11 +39,14 @@ export default function App() {
   const [picked, setPicked] = useState<Date>(defaultPick);
   const [alerts, setAlerts] = useState<number[]>(DEFAULT_ALERTS);
   const [activeLeaveAt, setActiveLeaveAt] = useState<Date | null>(null);
+  const [upcoming, setUpcoming] = useState<UpcomingAlert[]>([]);
   const [showAndroidPicker, setShowAndroidPicker] = useState(false);
   const [now, setNow] = useState(Date.now());
 
-  const refresh = useCallback(() => {
-    getActiveLeaveTime().then(setActiveLeaveAt);
+  const refresh = useCallback(async () => {
+    const plan = await getActivePlan();
+    setActiveLeaveAt(plan?.leaveAt ?? null);
+    setUpcoming(plan?.upcoming ?? []);
   }, []);
 
   useEffect(() => {
@@ -77,24 +83,35 @@ export default function App() {
       return Alert.alert('Too late for those alerts', 'Every selected alert time has already passed.');
     }
     setNow(Date.now());
-    setActiveLeaveAt(leaveAt);
+    await refresh();
   };
 
   const stop = async () => {
     await cancelLeaveAlerts();
-    setActiveLeaveAt(null);
+    await refresh();
   };
+
+  const pending = upcoming.filter((a) => a.fireAt.getTime() > now);
 
   return (
     <View style={styles.container}>
       <StatusBar style="light" />
-      <Text style={styles.title}>Leave Timer</Text>
+      <Text style={styles.title}>{APP_TITLE}</Text>
 
       {activeLeaveAt ? (
         <View style={styles.center}>
           <Text style={styles.label}>Leaving at {formatClock(activeLeaveAt)}</Text>
           <Text style={styles.countdown}>{formatRemaining(activeLeaveAt.getTime() - now)}</Text>
           <Text style={styles.hint}>Alerts are scheduled. You can close the app.</Text>
+          <View style={styles.list}>
+            <Text style={styles.listHeading}>Upcoming alerts</Text>
+            {pending.map((a) => (
+              <View key={a.id} style={styles.row}>
+                <Text style={styles.rowTime}>{formatClock(a.fireAt)}</Text>
+                <Text style={styles.rowLabel}>{alertLabel(a.minutesLeft)}</Text>
+              </View>
+            ))}
+          </View>
           <Pressable style={[styles.button, styles.stop]} onPress={stop}>
             <Text style={styles.buttonText}>Cancel</Text>
           </Pressable>
@@ -140,6 +157,11 @@ const styles = StyleSheet.create({
   gap: { marginTop: 16 },
   countdown: { color: '#f8fafc', fontSize: 64, fontWeight: '200', fontVariant: ['tabular-nums'] },
   hint: { color: '#94a3b8', fontSize: 14, textAlign: 'center' },
+  list: { width: '100%', marginTop: 12, borderTopWidth: 1, borderTopColor: '#1e293b', paddingTop: 12 },
+  listHeading: { color: '#94a3b8', fontSize: 13, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#1e293b' },
+  rowTime: { color: '#f8fafc', fontSize: 18, fontVariant: ['tabular-nums'] },
+  rowLabel: { color: '#38bdf8', fontSize: 16 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   chip: { borderWidth: 1, borderColor: '#475569', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#38bdf8', borderColor: '#38bdf8' },

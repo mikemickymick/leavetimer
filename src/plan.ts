@@ -11,10 +11,25 @@ export function nextOccurrence(picked: Date, now: Date = new Date()): Date {
   return target;
 }
 
+export const APP_TITLE = "It's time to go!";
+
+/** Notification text. Matches the spoken clip in assets/sounds. */
 export function alertMessage(minutesLeft: number): string {
-  if (minutesLeft === 0) return 'Time to leave!';
-  if (minutesLeft === 60) return 'You have 1 hour left';
-  return `You have ${minutesLeft} mins left`;
+  if (minutesLeft === 0) return APP_TITLE;
+  if (minutesLeft === 60) return "You have 1 hour before it's time to go!";
+  return `You have ${minutesLeft} minutes before it's time to go!`;
+}
+
+/** File name of the bundled voice clip for an alert (see app.json expo-notifications sounds). */
+export function soundFile(minutesLeft: number): string {
+  return `time_to_go_${minutesLeft}.wav`;
+}
+
+/** Short label for the upcoming alerts list. */
+export function alertLabel(minutesLeft: number): string {
+  if (minutesLeft === 0) return 'Time to go';
+  if (minutesLeft === 60) return '1 hour left';
+  return `${minutesLeft} mins left`;
 }
 
 /** Pure planning step: which alerts fire when. Past alerts are dropped. */

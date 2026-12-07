@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Leave Timer",
+    "name": "It's time to go!",
     "slug": "leave-timer",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,19 @@
     },
     "plugins": [
       "@react-native-community/datetimepicker",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/time_to_go_60.wav",
+            "./assets/sounds/time_to_go_30.wav",
+            "./assets/sounds/time_to_go_15.wav",
+            "./assets/sounds/time_to_go_10.wav",
+            "./assets/sounds/time_to_go_5.wav",
+            "./assets/sounds/time_to_go_0.wav"
+          ]
+        }
+      ]
     ]
   }
 }

@@ -1,4 +1,4 @@
-# Leave Timer
+# It's time to go!
 
 Set the time you need to leave. The app schedules local notifications ("You have 10 mins left") at the intervals you pick. Alerts are scheduled with the OS when you press Start, so they fire with the app closed. No backend, no accounts.
 
@@ -10,6 +10,7 @@ Set the time you need to leave. The app schedules local notifications ("You have
 | `src/plan.ts` | Pure logic: next occurrence of the picked time, which alerts to fire, message text. |
 | `src/schedule.ts` | expo-notifications wrapper: permissions, Android channel, schedule/cancel, recover active plan. |
 | `app.json` | App config. Android declares `SCHEDULE_EXACT_ALARM` so alerts are not deferred by battery saving. |
+| `assets/sounds/` | Spoken alert clips (one per interval), generated with Kokoro TTS (`bf_emma`). Registered via the expo-notifications plugin in `app.json`. |
 | `eas.json` | EAS build profiles. `preview` produces an installable Android APK. |
 
 Design notes:
@@ -52,6 +53,10 @@ eas build -p ios --profile preview      # ad hoc build, signed by EAS using your
 Open the resulting link on the iPhone to install. iOS 16+ also needs Developer Mode enabled (Settings > Privacy & Security). TestFlight (`--profile production` then `eas submit -p ios`) is the alternative if you later add more testers.
 
 ## Limits to know
+
+- Spoken alerts need a real build (EAS). Expo Go ignores custom sounds and plays the default tone.
+- iOS silent switch / Focus mutes notification sounds, spoken clips included. Only Apple-approved Critical Alerts bypass it.
+- Android sets a sound per notification channel at creation, so each clip has its own channel (`time-to-go-<mins>`). Users can change or mute each in system settings.
 
 - iOS keeps at most 64 pending local notifications per app. This app uses at most 6.
 - If the phone is in Do Not Disturb or a Focus mode, alerts are silenced unless the app is allowed through.
