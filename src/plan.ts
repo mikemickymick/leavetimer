@@ -39,3 +39,22 @@ export function planAlerts(leaveAt: Date, minutesBefore: number[], now: Date = n
     .map((m) => ({ minutesLeft: m, fireAt: new Date(leaveAt.getTime() - m * 60_000) }))
     .filter((a) => a.fireAt.getTime() > now.getTime());
 }
+
+export type BarTick = { minutesLeft: number; at: number; final: boolean };
+
+/**
+ * Countdown bar geometry. `progress` and each tick's `at` run 0..1 from when the timer was set to the leave time.
+ * The final tick is the last alert before leaving (the red one); `redFrom` is where the red zone starts.
+ * The leave-time alert (0 mins) is the end of the bar, so it gets no tick.
+ */
+export function countdownBar(setAt: number, leaveAt: number, alertMinutes: number[], now: number) {
+  const span = Math.max(1, leaveAt - setAt);
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  const mins = [...new Set(alertMinutes)].filter((m) => m > 0).sort((a, b) => b - a);
+  const finalMins = mins.length ? mins[mins.length - 1] : null;
+  const ticks: BarTick[] = mins
+    .map((m) => ({ minutesLeft: m, at: clamp((leaveAt - m * 60_000 - setAt) / span), final: m === finalMins }))
+    .filter((t) => t.at > 0);
+  const final = ticks.find((t) => t.final);
+  return { progress: clamp((now - setAt) / span), ticks, redFrom: final ? final.at : 1 };
+}

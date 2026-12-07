@@ -5,14 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.mikemickymick.timetogo"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F172A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -24,29 +24,23 @@
         "android.permission.POST_NOTIFICATIONS"
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
+    "web": { "favicon": "./assets/favicon.png" },
     "plugins": [
       "@react-native-community/datetimepicker",
-      [
-        "expo-notifications",
-        {
-          "sounds": [
-            "./assets/sounds/time_to_go_60.wav",
-            "./assets/sounds/time_to_go_30.wav",
-            "./assets/sounds/time_to_go_15.wav",
-            "./assets/sounds/time_to_go_10.wav",
-            "./assets/sounds/time_to_go_5.wav",
-            "./assets/sounds/time_to_go_0.wav"
-          ]
-        }
-      ]
+      ["expo-notifications", {
+        "sounds": [
+          "./assets/sounds/time_to_go_60.wav",
+          "./assets/sounds/time_to_go_30.wav",
+          "./assets/sounds/time_to_go_15.wav",
+          "./assets/sounds/time_to_go_10.wav",
+          "./assets/sounds/time_to_go_5.wav",
+          "./assets/sounds/time_to_go_0.wav"
+        ]
+      }],
+      "expo-font"
     ],
     "extra": {
-      "eas": {
-        "projectId": "46598cdd-7ab3-4a32-ac01-68436ab8db2e"
-      }
+      "eas": { "projectId": "46598cdd-7ab3-4a32-ac01-68436ab8db2e" }
     }
   }
 }
