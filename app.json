@@ -8,7 +8,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mikemickymick.leavetimer"
+      "bundleIdentifier": "com.mikemickymick.timetogo"
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mikemickymick.leavetimer",
+      "package": "com.mikemickymick.timetogo",
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
         "android.permission.POST_NOTIFICATIONS"
@@ -42,6 +42,11 @@
           ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "46598cdd-7ab3-4a32-ac01-68436ab8db2e"
+      }
+    }
   }
 }
