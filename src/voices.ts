@@ -9,6 +9,8 @@ export type Voice = {
   name: string;
   /** Kokoro TTS settings used to render the clips. */
   tts: { voice: string; lang: 'en-gb' | 'en-us'; speed: number };
+  /** True once the clips are human recordings; scripts/generate-voices.py then leaves them alone. */
+  recorded?: boolean;
   /** Keyed by minutes left. 0 is the leave time itself. */
   lines: Record<60 | 30 | 15 | 10 | 5 | 0, string>;
 };
@@ -46,11 +48,11 @@ export const VOICES: Voice[] = [
     tts: { voice: 'bf_isabella', lang: 'en-gb', speed: 0.92 },
     lines: {
       60: 'Ladies and gentlemen, your departure is scheduled in sixty minutes. Please begin gathering your belongings.',
-      30: 'This is a pre-boarding announcement. Departure is in thirty minutes. Please locate your keys, wallet and phone.',
-      15: 'Your departure is now boarding. Fifteen minutes remain. Please make your way towards the front door.',
-      10: 'This is a final boarding call. Ten minutes to departure. Shoes on, please.',
-      5: 'Last call. Five minutes. The front door will be closing shortly. Do not keep your party waiting.',
-      0: "The front door is now closing. It's time to go. Thank you for travelling with us.",
+      30: 'This is a pre-boarding announcement. Departure is in thirty minutes. Please make your way to the departure gate.',
+      15: 'Your departure is now boarding. Fifteen minutes remain.',
+      10: 'This is a final boarding call. Ten minutes to departure.',
+      5: "Five minutes to departure time. That's five minutes to departure time.",
+      0: "It's time to go. Thank you for flying with us today. We hope you reach your destination on time.",
     },
   },
   {

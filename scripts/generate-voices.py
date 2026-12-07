@@ -2,7 +2,7 @@
 
 Usage (from the repo root):
   node scripts/dump-voices.ts > /tmp/voices.json
-  python scripts/generate-voices.py /tmp/voices.json <kokoro-model-dir> assets/sounds
+  python scripts/generate-voices.py /tmp/voices.json <kokoro-model-dir> assets/sounds [voice,ids]
 
 Needs: pip install kokoro-onnx soundfile; ffmpeg on PATH; kokoro-v1.0.int8.onnx and voices-v1.0.bin from
 https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
@@ -36,7 +36,11 @@ FX = {
 chime_path = os.path.join(tmp, "chime.wav")
 chime(chime_path)
 
+only = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None  # optional: comma-separated voice ids
+
 for v in json.load(open(voices_json)):
+    if (only and v["id"] not in only) or v.get("recorded"):
+        continue
     t = v["tts"]
     for mins, text in v["lines"].items():
         raw = os.path.join(tmp, f"{v['id']}_{mins}.wav")
