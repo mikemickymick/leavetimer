@@ -13,16 +13,11 @@ export function nextOccurrence(picked: Date, now: Date = new Date()): Date {
 
 export const APP_TITLE = "It's Time To Go!";
 
-/** Notification text. Matches the spoken clip in assets/sounds. */
-export function alertMessage(minutesLeft: number): string {
-  if (minutesLeft === 0) return APP_TITLE;
-  if (minutesLeft === 60) return "You have 1 hour before it's time to go!";
-  return `You have ${minutesLeft} minutes before it's time to go!`;
-}
+import type { Voice } from './voices';
 
-/** File name of the bundled voice clip for an alert (see app.json expo-notifications sounds). */
-export function soundFile(minutesLeft: number): string {
-  return `time_to_go_${minutesLeft}.wav`;
+/** Notification text: the chosen voice's spoken line, so the banner matches what you hear. */
+export function alertMessage(voice: Voice, minutesLeft: number): string {
+  return voice.lines[minutesLeft as keyof Voice['lines']] ?? APP_TITLE;
 }
 
 /** Short label for the upcoming alerts list. */

@@ -10,7 +10,9 @@ Set the time you need to leave. The app schedules local notifications ("You have
 | `src/plan.ts` | Pure logic: next occurrence of the picked time, which alerts to fire, message text. |
 | `src/schedule.ts` | expo-notifications wrapper: permissions, Android channel, schedule/cancel, recover active plan. |
 | `app.json` | App config. Android declares `SCHEDULE_EXACT_ALARM` so alerts are not deferred by battery saving. |
-| `assets/sounds/` | Spoken alert clips (one per interval), generated with Kokoro TTS (`bf_emma`). Registered via the expo-notifications plugin in `app.json`. |
+| `assets/sounds/` | Voice packs: `<voice>_<mins>.wav`, 4 voices x 6 intervals. Lines live in `src/voices.ts`; regenerate with `scripts/generate-voices.py` (Kokoro TTS + ffmpeg). |
+| `src/voices.ts` | Voice packs: names, TTS settings, and the line each voice says per interval. |
+| `src/voicePreference.ts` | Saves the chosen voice and plays a sample when you tap it. |
 | `eas.json` | EAS build profiles. `preview` produces an installable Android APK. |
 
 Design notes:
@@ -56,8 +58,15 @@ Open the resulting link on the iPhone to install. iOS 16+ also needs Developer M
 
 - Spoken alerts need a real build (EAS). Expo Go ignores custom sounds and plays the default tone.
 - iOS silent switch / Focus mutes notification sounds, spoken clips included. Only Apple-approved Critical Alerts bypass it.
-- Android sets a sound per notification channel at creation, so each clip has its own channel (`time-to-go-<mins>`). Users can change or mute each in system settings.
+- Android sets a sound per notification channel at creation, so each clip has its own channel (`<voice>-<mins>`), created for the chosen voice only. Users can change or mute each in system settings.
 
 - iOS keeps at most 64 pending local notifications per app. This app uses at most 6.
 - If the phone is in Do Not Disturb or a Focus mode, alerts are silenced unless the app is allowed through.
 - Changing the phone's time zone after scheduling does not move the alerts.
+
+## Adding or changing a voice
+
+1. Edit `src/voices.ts` (add the id to `VoiceId`, plus its lines and Kokoro voice).
+2. Add a sample `require` in `src/voicePreference.ts` and an effect in `FX` in `scripts/generate-voices.py`.
+3. `node scripts/dump-voices.ts > /tmp/voices.json && python scripts/generate-voices.py /tmp/voices.json <model-dir> assets/sounds`
+4. Add the new files to the `sounds` list in `app.json`, then rebuild with EAS. New sounds need a new build, not just an update.

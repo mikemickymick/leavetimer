@@ -9,7 +9,10 @@ import {
   ALERT_OPTIONS,
   APP_TITLE,
   DEFAULT_ALERTS,
+  DEFAULT_VOICE,
   UpcomingAlert,
+  VOICES,
+  VoiceId,
   alertLabel,
   cancelLeaveAlerts,
   countdownBar,
@@ -19,6 +22,7 @@ import {
   nextOccurrence,
   scheduleLeaveAlerts,
 } from './src/schedule';
+import { loadVoice, playSample, saveVoice } from './src/voicePreference';
 
 configureNotifications();
 
@@ -61,6 +65,7 @@ function defaultPick(): Date {
 export default function App() {
   const [picked, setPicked] = useState<Date>(defaultPick);
   const [alerts, setAlerts] = useState<number[]>(DEFAULT_ALERTS);
+  const [voice, setVoice] = useState<VoiceId>(DEFAULT_VOICE);
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold, Inter_700Bold, JetBrainsMono_500Medium, JetBrainsMono_700Bold });
   const [activeLeaveAt, setActiveLeaveAt] = useState<Date | null>(null);
   const [setAt, setSetAt] = useState(0);
@@ -76,6 +81,16 @@ export default function App() {
     setPlanAlertMins(plan?.alerts ?? []);
     setUpcoming(plan?.upcoming ?? []);
   }, []);
+
+  useEffect(() => {
+    loadVoice().then(setVoice);
+  }, []);
+
+  const chooseVoice = (id: VoiceId) => {
+    setVoice(id);
+    saveVoice(id);
+    playSample(id).catch(() => undefined);
+  };
 
   useEffect(() => {
     refresh();
@@ -102,11 +117,11 @@ export default function App() {
 
   const start = async () => {
     if (alerts.length === 0) return Alert.alert('No alerts selected', 'Choose at least one alert.');
-    if (!(await ensurePermissions())) {
+    if (!(await ensurePermissions(voice))) {
       return Alert.alert('Notifications are off', `Allow notifications for ${APP_TITLE} in Settings.`);
     }
     const leaveAt = nextOccurrence(picked);
-    const count = await scheduleLeaveAlerts(leaveAt, alerts);
+    const count = await scheduleLeaveAlerts(leaveAt, alerts, voice);
     if (count === 0) {
       return Alert.alert('Too late for those alerts', 'Every selected alert time has already passed.');
     }
@@ -195,6 +210,26 @@ export default function App() {
               );
             })}
           </View>
+
+          <Text style={[styles.label, styles.gap]}>Voice</Text>
+          <View style={styles.chips}>
+            {VOICES.map((v) => {
+              const on = v.id === voice;
+              return (
+                <Pressable
+                  key={v.id}
+                  onPress={() => chooseVoice(v.id)}
+                  style={[styles.chip, on && styles.chipOn]}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityHint="Selects this voice and plays a sample"
+                >
+                  <Text style={[styles.chipText, on && styles.chipTextOn]}>{v.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.hint}>Tap a voice to hear it.</Text>
 
           <Pressable style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]} onPress={start}>
             <Text style={styles.buttonText}>Start</Text>

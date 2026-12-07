@@ -1,15 +1,18 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
-import { ALERT_OPTIONS, APP_TITLE, alertMessage, planAlerts, soundFile } from './plan';
+import { ALERT_OPTIONS, APP_TITLE, alertMessage, planAlerts } from './plan';
+import { Voice, VoiceId, getVoice, soundFile } from './voices';
 
 export { ALERT_OPTIONS, APP_TITLE, DEFAULT_ALERTS, alertLabel, countdownBar, nextOccurrence } from './plan';
+export { DEFAULT_VOICE, VOICES } from './voices';
+export type { VoiceId } from './voices';
 
 const TAG = 'leave-timer';
-const LEGACY_CHANNEL_ID = 'leave-alerts';
+const LEGACY_CHANNEL_IDS = ['leave-alerts', ...ALERT_OPTIONS.map((m) => `time-to-go-${m}`)];
 
 /** Android fixes a channel's sound when it is created, so each voice clip needs its own channel. */
-const channelId = (minutesLeft: number) => `time-to-go-${minutesLeft}`;
+const channelId = (voice: VoiceId, minutesLeft: number) => `${voice}-${minutesLeft}`;
 
 export type UpcomingAlert = { id: string; minutesLeft: number; fireAt: Date };
 
@@ -24,21 +27,24 @@ export function configureNotifications(): void {
   });
 }
 
-async function setUpAndroidChannels(): Promise<void> {
-  await Notifications.deleteNotificationChannelAsync(LEGACY_CHANNEL_ID).catch(() => undefined);
+/** Creates the chosen voice's channels only, so system settings don't fill up with unused ones. */
+async function setUpAndroidChannels(voice: Voice): Promise<void> {
+  for (const id of LEGACY_CHANNEL_IDS) {
+    await Notifications.deleteNotificationChannelAsync(id).catch(() => undefined);
+  }
   for (const m of ALERT_OPTIONS) {
-    await Notifications.setNotificationChannelAsync(channelId(m), {
-      name: m === 0 ? 'Time to go' : `${m} minutes left`,
+    await Notifications.setNotificationChannelAsync(channelId(voice.id, m), {
+      name: `${voice.name}: ${m === 0 ? 'time to go' : `${m} minutes left`}`,
       importance: Notifications.AndroidImportance.MAX,
-      sound: soundFile(m),
+      sound: soundFile(voice.id, m),
       vibrationPattern: [0, 400, 200, 400],
     });
   }
 }
 
 /** Asks for notification (and, on Android 12+, exact alarm) permission. Returns false if notifications are denied. */
-export async function ensurePermissions(): Promise<boolean> {
-  if (Platform.OS === 'android') await setUpAndroidChannels();
+export async function ensurePermissions(voiceId: VoiceId): Promise<boolean> {
+  if (Platform.OS === 'android') await setUpAndroidChannels(getVoice(voiceId));
 
   let { granted } = await Notifications.getPermissionsAsync();
   if (!granted) ({ granted } = await Notifications.requestPermissionsAsync());
@@ -65,8 +71,9 @@ export async function cancelLeaveAlerts(): Promise<void> {
 }
 
 /** Replaces any existing plan with alerts for the given leave time. Returns the number scheduled. */
-export async function scheduleLeaveAlerts(leaveAt: Date, minutesBefore: number[]): Promise<number> {
+export async function scheduleLeaveAlerts(leaveAt: Date, minutesBefore: number[], voiceId: VoiceId): Promise<number> {
   await cancelLeaveAlerts();
+  const voice = getVoice(voiceId);
   const plan = planAlerts(leaveAt, minutesBefore);
   const setAt = Date.now();
   const alerts = plan.map((a) => a.minutesLeft);
@@ -74,14 +81,14 @@ export async function scheduleLeaveAlerts(leaveAt: Date, minutesBefore: number[]
     await Notifications.scheduleNotificationAsync({
       content: {
         title: APP_TITLE,
-        body: alertMessage(minutesLeft),
-        sound: soundFile(minutesLeft), // iOS; Android takes the sound from the channel
-        data: { tag: TAG, leaveAt: leaveAt.getTime(), minutesLeft, fireAt: fireAt.getTime(), setAt, alerts },
+        body: alertMessage(voice, minutesLeft),
+        sound: soundFile(voice.id, minutesLeft), // iOS; Android takes the sound from the channel
+        data: { tag: TAG, leaveAt: leaveAt.getTime(), minutesLeft, fireAt: fireAt.getTime(), setAt, alerts, voice: voice.id },
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: fireAt,
-        channelId: channelId(minutesLeft),
+        channelId: channelId(voice.id, minutesLeft),
         delivery: 'alarmClock',
       },
     });

@@ -24,23 +24,49 @@
         "android.permission.POST_NOTIFICATIONS"
       ]
     },
-    "web": { "favicon": "./assets/favicon.png" },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
     "plugins": [
       "@react-native-community/datetimepicker",
-      ["expo-notifications", {
-        "sounds": [
-          "./assets/sounds/time_to_go_60.wav",
-          "./assets/sounds/time_to_go_30.wav",
-          "./assets/sounds/time_to_go_15.wav",
-          "./assets/sounds/time_to_go_10.wav",
-          "./assets/sounds/time_to_go_5.wav",
-          "./assets/sounds/time_to_go_0.wav"
-        ]
-      }],
-      "expo-font"
+      [
+        "expo-notifications",
+        {
+          "sounds": [
+            "./assets/sounds/british_60.wav",
+            "./assets/sounds/british_30.wav",
+            "./assets/sounds/british_15.wav",
+            "./assets/sounds/british_10.wav",
+            "./assets/sounds/british_5.wav",
+            "./assets/sounds/british_0.wav",
+            "./assets/sounds/prospector_60.wav",
+            "./assets/sounds/prospector_30.wav",
+            "./assets/sounds/prospector_15.wav",
+            "./assets/sounds/prospector_10.wav",
+            "./assets/sounds/prospector_5.wav",
+            "./assets/sounds/prospector_0.wav",
+            "./assets/sounds/airport_60.wav",
+            "./assets/sounds/airport_30.wav",
+            "./assets/sounds/airport_15.wav",
+            "./assets/sounds/airport_10.wav",
+            "./assets/sounds/airport_5.wav",
+            "./assets/sounds/airport_0.wav",
+            "./assets/sounds/sergeant_60.wav",
+            "./assets/sounds/sergeant_30.wav",
+            "./assets/sounds/sergeant_15.wav",
+            "./assets/sounds/sergeant_10.wav",
+            "./assets/sounds/sergeant_5.wav",
+            "./assets/sounds/sergeant_0.wav"
+          ]
+        }
+      ],
+      "expo-font",
+      "expo-audio"
     ],
     "extra": {
-      "eas": { "projectId": "46598cdd-7ab3-4a32-ac01-68436ab8db2e" }
+      "eas": {
+        "projectId": "46598cdd-7ab3-4a32-ac01-68436ab8db2e"
+      }
     }
   }
 }
