@@ -1,8 +1,9 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { VOICES, VoiceId } from './voices';
 import { C, F } from './theme';
+import { stopSample } from './voicePreference';
 
 type Props = {
   visible: boolean;
@@ -13,6 +14,12 @@ type Props = {
 
 /** Full-screen settings. Add new settings as further <Section>s. */
 export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props) {
+  // Cut off any voice sample when the screen closes (Done, Android back, or unmount).
+  useEffect(() => {
+    if (!visible) stopSample();
+    return stopSample;
+  }, [visible]);
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
       <View style={styles.screen}>

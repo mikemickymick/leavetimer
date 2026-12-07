@@ -31,3 +31,8 @@ export async function playSample(id: VoiceId): Promise<void> {
   await player.seekTo(0);
   player.play();
 }
+
+/** Stops any sample that is playing (e.g. when the Settings screen closes). */
+export function stopSample(): void {
+  player.pause();
+}
