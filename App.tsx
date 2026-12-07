@@ -144,7 +144,7 @@ export default function App() {
           </Text>
 
           <SplitFlap text={formatRemaining(activeLeaveAt.getTime() - now)} />
-          <Text style={styles.units}>{activeLeaveAt.getTime() - now >= 3_600_000 ? 'hours : minutes : seconds' : 'minutes : seconds'}</Text>
+          <Text style={styles.units}>remaining</Text>
 
           <CountdownBar
             progress={bar.progress}
