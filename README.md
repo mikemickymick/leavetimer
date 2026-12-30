@@ -76,11 +76,11 @@ Open the resulting link on the iPhone to install. iOS 16+ also needs Developer M
 
 Any voice can use real recordings instead of TTS.
 
-1. Record each line in `src/voices.ts` for that voice (one file per interval: 60, 30, 15, 10, 5, 0). Phone voice memos are fine. Keep each under 30 seconds; iOS ignores longer notification sounds.
+1. Record each line in `src/voices.ts` for that voice (one file per interval: 60, 30, 15, 10, 5, 0). Phone voice memos are fine. Keep each to 5 seconds or less (the app's rule; iOS's own limit is 30 seconds). The convert command below cuts anything longer, so trim the line rather than rely on that.
 2. Convert each recording to the exact file name the app expects, trimming leading silence and levelling the volume:
 
    ```bash
-   ffmpeg -i recording.m4a -af "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-12:TP=-1" -ac 1 -ar 44100 -c:a pcm_s16le assets/sounds/prospector_5.wav
+   ffmpeg -i recording.m4a -af "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-12:TP=-1" -t 5 -ac 1 -ar 44100 -c:a pcm_s16le assets/sounds/prospector_5.wav
    ```
 
 3. Set `recorded: true` on that voice in `src/voices.ts`, so the generator never overwrites your files.

@@ -17,13 +17,13 @@ tmp = tempfile.mkdtemp()
 os.makedirs(out_dir, exist_ok=True)
 
 def chime(path):
-    # Airport-style three-note chime (C5, E5, G5), each note decaying.
+    # Short airport-style three-note chime (C5, E5, G5), each note decaying: 0.9s in all.
     notes = "".join(
-        f"sine=f={f}:d=0.9,afade=t=out:st=0.05:d=0.85,volume=0.6,adelay={int(i*450)}|{int(i*450)}[n{i}];"
+        f"sine=f={f}:d=0.5,afade=t=out:st=0.03:d=0.47,volume=0.6,adelay={int(i*200)}|{int(i*200)}[n{i}];"
         for i, f in enumerate((523.25, 659.25, 783.99))
     )
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-filter_complex",
-                    notes + "[n0][n1][n2]amix=inputs=3:normalize=0,apad=pad_dur=0.25", "-t", "2.0", "-ar", "24000", path], check=True)
+                    notes + "[n0][n1][n2]amix=inputs=3:normalize=0,apad=pad_dur=0.1", "-t", "0.9", "-ar", "24000", path], check=True)
 
 # Per-voice post-processing.
 FX = {
@@ -31,6 +31,8 @@ FX = {
     "prospector": "aecho=0.8:0.6:40:0.25,equalizer=f=3000:t=q:w=1:g=-3",
     "airport": "highpass=f=300,lowpass=f=4000,aecho=0.8:0.7:90|160:0.3|0.2",
 }
+
+MAX_SECONDS = 5.0  # Mike's rule: anything longer is annoying (iOS's own hard limit is 30s)
 
 chime_path = os.path.join(tmp, "chime.wav")
 chime(chime_path)
@@ -56,5 +58,5 @@ for v in json.load(open(voices_json)):
         subprocess.run(cmd, check=True)
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out],
                                    capture_output=True, text=True).stdout)
-        assert dur < 29, f"{out} is {dur:.1f}s; iOS ignores notification sounds of 30s or more"
+        assert dur <= MAX_SECONDS, f"{out} is {dur:.2f}s; clips must be {MAX_SECONDS}s or less (shorten the line)"
         print(f"{out}  {dur:.1f}s")

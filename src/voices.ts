@@ -1,3 +1,4 @@
+// Every clip must be 5 seconds or less (Mike's rule; scripts/generate-voices.py enforces it).
 // Voice packs. Each pack is one spoken clip per alert interval, bundled at build time
 // (iOS and Android can only play notification sounds that ship inside the app).
 // The lines here are both the notification text and the script fed to TTS by scripts/generate-voices.py.
@@ -45,14 +46,14 @@ export const VOICES: Voice[] = [
   {
     id: 'airport',
     name: 'Airport Announcement',
-    tts: { voice: 'bf_isabella', lang: 'en-gb', speed: 0.92 },
+    tts: { voice: 'bf_isabella', lang: 'en-gb', speed: 1.0 },
     lines: {
-      60: 'Ladies and gentlemen, your departure is scheduled in sixty minutes. Please begin gathering your belongings.',
-      30: 'This is a pre-boarding announcement. Departure is in thirty minutes. Please make your way to the departure gate.',
+      60: 'Ladies and gentlemen, your departure is in sixty minutes.',
+      30: 'Thirty minutes. Please make your way to the departure gate.',
       15: 'Your departure is now boarding. Fifteen minutes remain.',
       10: 'This is a final boarding call. Ten minutes to departure.',
-      5: "Five minutes to departure time. That's five minutes to departure time.",
-      0: "It's time to go. Thank you for flying with us today. We hope you reach your destination on time.",
+      5: "Five minutes to departure. That's five minutes to departure.",
+      0: "It's time to go. We hope you reach your destination on time.",
     },
   },
 ];
