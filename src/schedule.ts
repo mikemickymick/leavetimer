@@ -9,10 +9,21 @@ export { DEFAULT_VOICE, VOICES } from './voices';
 export type { VoiceId } from './voices';
 
 const TAG = 'leave-timer';
-const LEGACY_CHANNEL_IDS = ['leave-alerts', ...ALERT_OPTIONS.map((m) => `time-to-go-${m}`)];
+const VOICE_IDS: VoiceId[] = ['british', 'prospector', 'airport'];
 
-/** Android fixes a channel's sound when it is created, so each voice clip needs its own channel. */
-const channelId = (voice: VoiceId, minutesLeft: number) => `${voice}-${minutesLeft}`;
+/**
+ * Android fixes a channel's sound and audio settings when it is created, and keeps them (including any change the
+ * user or the OS made) for as long as that id exists, so each clip has its own channel and the id carries a version.
+ * Bump CHANNEL_VERSION whenever channel settings change, so phones get fresh channels.
+ */
+const CHANNEL_VERSION = 2;
+const channelId = (voice: VoiceId, minutesLeft: number) => `${voice}-${minutesLeft}-v${CHANNEL_VERSION}`;
+
+const LEGACY_CHANNEL_IDS = [
+  'leave-alerts',
+  ...ALERT_OPTIONS.map((m) => `time-to-go-${m}`),
+  ...VOICE_IDS.flatMap((v) => ALERT_OPTIONS.map((m) => `${v}-${m}`)), // v1 voice channels
+];
 
 export type UpcomingAlert = { id: string; minutesLeft: number; fireAt: Date };
 
@@ -37,7 +48,13 @@ async function setUpAndroidChannels(voice: Voice): Promise<void> {
       name: `${voice.name}: ${m === 0 ? 'time to go' : `${m} minutes left`}`,
       importance: Notifications.AndroidImportance.MAX,
       sound: soundFile(voice.id, m),
+      // Play on the alarm stream: it follows the alarm volume, not the (often low or muted) notification volume.
+      audioAttributes: {
+        usage: Notifications.AndroidAudioUsage.ALARM,
+        contentType: Notifications.AndroidAudioContentType.SONIFICATION,
+      },
       vibrationPattern: [0, 400, 200, 400],
+      enableVibrate: true,
     });
   }
 }
@@ -160,5 +177,15 @@ export async function sendTestAlert(voiceId: VoiceId, seconds = 5): Promise<bool
     },
   });
   return true;
+}
+
+/** What Android actually stored for the chosen voice's 5-minute channel, for the Settings sound check. */
+export async function describeAlertChannel(voiceId: VoiceId): Promise<string | null> {
+  if (Platform.OS !== 'android') return null;
+  const ch = await Notifications.getNotificationChannelAsync(channelId(voiceId, 5)).catch(() => null);
+  if (!ch) return 'Alert channel not created yet. Press Start or send a test alert.';
+  const importance = Notifications.AndroidImportance[ch.importance] ?? String(ch.importance);
+  const usage = ch.audioAttributes ? Notifications.AndroidAudioUsage[ch.audioAttributes.usage] : 'none';
+  return `Channel ${ch.id}: sound ${ch.sound ?? 'off'}, importance ${importance}, plays as ${usage}`;
 }
 

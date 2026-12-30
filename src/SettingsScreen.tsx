@@ -1,10 +1,10 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Alert, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { VOICES, VoiceId } from './voices';
 import { C, F } from './theme';
 import { stopSample } from './voicePreference';
-import { sendTestAlert } from './schedule';
+import { describeAlertChannel, sendTestAlert } from './schedule';
 
 type Props = {
   visible: boolean;
@@ -28,9 +28,15 @@ export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props
     };
   }, [visible]);
 
+  const [channelInfo, setChannelInfo] = useState<string | null>(null);
+  useEffect(() => {
+    if (visible) describeAlertChannel(voice).then(setChannelInfo);
+  }, [visible, voice]);
+
   const test = async () => {
     stopSample();
     const ok = await sendTestAlert(voice);
+    describeAlertChannel(voice).then(setChannelInfo);
     Alert.alert(
       ok ? 'Test alert in 5 seconds' : 'Notifications are off',
       ok ? 'Lock your phone now to hear it as a real alert would sound.' : 'Allow notifications for this app in your phone settings.',
@@ -72,7 +78,7 @@ export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props
             })}
           </Section>
 
-          <Section title="Check sound">
+          <Section title="Check sound" footer={channelInfo ?? undefined}>
             <Pressable onPress={test} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button">
               <Text style={styles.rowText}>Send a test alert</Text>
               <Text style={styles.rowHint}>5 sec</Text>

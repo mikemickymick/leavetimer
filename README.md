@@ -58,7 +58,8 @@ Open the resulting link on the iPhone to install. iOS 16+ also needs Developer M
 
 - Spoken alerts need a real build (EAS). Expo Go ignores custom sounds and plays the default tone.
 - iOS silent switch / Focus mutes notification sounds, spoken clips included. Only Apple-approved Critical Alerts bypass it.
-- Android sets a sound per notification channel at creation, so each clip has its own channel (`<voice>-<mins>`), created for the chosen voice only. Users can change or mute each in system settings.
+- Android sets a sound per notification channel at creation, so each clip has its own channel (`<voice>-<mins>-v<N>`), created for the chosen voice only. Channels play on the alarm stream (alarm volume, not notification volume). Bump `CHANNEL_VERSION` in `src/schedule.ts` whenever channel settings change.
+- Settings > Check sound sends a test alert and, on Android, shows what the phone stored for the channel. `sound custom` means the bundled clip was found; `sound default` means it was not. Users can change or mute each in system settings.
 
 - iOS keeps at most 64 pending local notifications per app. This app uses at most 6.
 - If the phone is in Do Not Disturb or a Focus mode, alerts are silenced unless the app is allowed through.
