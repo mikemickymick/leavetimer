@@ -1,9 +1,10 @@
 import { ReactNode, useEffect } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { VOICES, VoiceId } from './voices';
 import { C, F } from './theme';
 import { stopSample } from './voicePreference';
+import { sendTestAlert } from './schedule';
 
 type Props = {
   visible: boolean;
@@ -14,18 +15,39 @@ type Props = {
 
 /** Full-screen settings. Add new settings as further <Section>s. */
 export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props) {
-  // Cut off any voice sample when the screen closes (Done, Android back, or unmount).
+  // Cut off any voice sample when the screen closes (Done, Android back, unmount) or the app is backgrounded.
   useEffect(() => {
-    if (!visible) stopSample();
-    return stopSample;
+    if (!visible) {
+      stopSample();
+      return;
+    }
+    const sub = AppState.addEventListener('change', (state) => state !== 'active' && stopSample());
+    return () => {
+      sub.remove();
+      stopSample();
+    };
   }, [visible]);
 
+  const test = async () => {
+    stopSample();
+    const ok = await sendTestAlert(voice);
+    Alert.alert(
+      ok ? 'Test alert in 5 seconds' : 'Notifications are off',
+      ok ? 'Lock your phone now to hear it as a real alert would sound.' : 'Allow notifications for this app in your phone settings.',
+    );
+  };
+
+  const close = () => {
+    stopSample();
+    onClose();
+  };
+
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={close}>
       <View style={styles.screen}>
         <View style={styles.header}>
           <Text style={styles.heading}>Settings</Text>
-          <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button">
+          <Pressable onPress={close} hitSlop={12} accessibilityRole="button">
             <Text style={styles.done}>Done</Text>
           </Pressable>
         </View>
@@ -48,6 +70,13 @@ export function SettingsScreen({ visible, onClose, voice, onChooseVoice }: Props
                 </Pressable>
               );
             })}
+          </Section>
+
+          <Section title="Check sound">
+            <Pressable onPress={test} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]} accessibilityRole="button">
+              <Text style={styles.rowText}>Send a test alert</Text>
+              <Text style={styles.rowHint}>5 sec</Text>
+            </Pressable>
           </Section>
         </ScrollView>
       </View>
@@ -78,6 +107,7 @@ const styles = StyleSheet.create({
   rowPressed: { opacity: 0.7 },
   rowText: { color: C.white, fontFamily: F.text, fontSize: 16 },
   rowTextOn: { color: C.amber, fontFamily: F.semi },
+  rowHint: { color: C.muted, fontFamily: F.monoMed, fontSize: 14 },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: C.rule },
   radioOn: { borderColor: C.amber, backgroundColor: C.amber },
   footer: { color: C.muted, fontFamily: F.text, fontSize: 13, marginTop: 8 },

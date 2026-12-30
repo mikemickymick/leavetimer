@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
+import { AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 import { DEFAULT_VOICE, VOICES, VoiceId } from './voices';
 
@@ -19,20 +19,41 @@ const SAMPLES: Record<VoiceId, number> = {
   airport: require('../assets/sounds/airport_60.wav'),
 };
 
-const player = createAudioPlayer(null);
+let current: AudioPlayer | null = null;
+/** Bumped on every play/stop so a play still waiting on setup can tell it was cancelled. */
+let generation = 0;
 let modeSet = false;
 
+function release(): void {
+  const p = current;
+  current = null;
+  if (!p) return;
+  try {
+    p.pause();
+    p.remove(); // frees the native player, so nothing can keep playing
+  } catch {
+    // already released
+  }
+}
+
 export async function playSample(id: VoiceId): Promise<void> {
+  const mine = ++generation;
+  release();
   if (!modeSet) {
     await setAudioModeAsync({ playsInSilentMode: true }).catch(() => undefined);
     modeSet = true;
   }
-  player.replace(SAMPLES[id]);
-  await player.seekTo(0);
-  player.play();
+  if (mine !== generation) return; // stopped (or another sample started) while setting up
+  const p = createAudioPlayer(SAMPLES[id]);
+  current = p;
+  p.addListener('playbackStatusUpdate', (status) => {
+    if (status.didJustFinish && current === p) release();
+  });
+  p.play();
 }
 
-/** Stops any sample that is playing (e.g. when the Settings screen closes). */
+/** Stops any sample that is playing or about to play (e.g. when the Settings screen closes). */
 export function stopSample(): void {
-  player.pause();
+  generation++;
+  release();
 }

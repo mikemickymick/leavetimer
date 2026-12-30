@@ -138,3 +138,27 @@ export async function getActivePlan(): Promise<ActivePlan | null> {
       .map(({ id, minutesLeft, fireAt }) => ({ id, minutesLeft, fireAt: new Date(fireAt) })),
   };
 }
+
+/**
+ * Fires one alert in the chosen voice a few seconds from now, so you can check sound end to end.
+ * Uses its own tag, so it never shows up as (or cancels) a real departure.
+ */
+export async function sendTestAlert(voiceId: VoiceId, seconds = 5): Promise<boolean> {
+  if (!(await ensurePermissions(voiceId))) return false;
+  const voice = getVoice(voiceId);
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: `${APP_TITLE} (test)`,
+      body: alertMessage(voice, 5),
+      sound: soundFile(voice.id, 5),
+      data: { tag: `${TAG}-test` },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: new Date(Date.now() + seconds * 1000),
+      channelId: channelId(voice.id, 5),
+    },
+  });
+  return true;
+}
+
